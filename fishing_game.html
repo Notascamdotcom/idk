@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎣 Fishing Tycoon</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 20px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        .main-game {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 5px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .stats-bar {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.95);
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .stat-label {
+            color: #333;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-size: 1.3em;
+        }
+
+        #pond {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(180deg, #87ceeb 0%, #4a90e2 100%);
+            border: 3px solid #333;
+            border-radius: 15px;
+            position: relative;
+            cursor: crosshair;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .fish {
+            position: absolute;
+            width: 40px;
+            height: 25px;
+            cursor: pointer;
+            font-size: 30px;
+            animation: swim 6s linear infinite;
+            filter: drop-shadow(2px 2px 3px rgba(0,0,0,0.2));
+        }
+
+        @keyframes swim {
+            0% {
+                transform: translateX(-50px);
+            }
+            100% {
+                transform: translateX(800px);
+            }
+        }
+
+        .fish:hover {
+            filter: drop-shadow(0 0 10px rgba(255,215,0,0.8)) brightness(1.2);
+            animation-play-state: paused;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #castBtn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        #castBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(245,87,108,0.4);
+        }
+
+        #castBtn:active {
+            transform: translateY(-1px);
+        }
+
+        .combo-display {
+            text-align: center;
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            min-height: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .combo-active {
+            color: #ffff00;
+            animation: pulse 0.3s ease;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .sidebar h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .lure-item {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .lure-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+
+        .lure-item.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-left-color: #ffff00;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .lure-item.purchased {
+            opacity: 0.6;
+        }
+
+        .lure-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .lure-stats {
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        .lure-price {
+            margin-top: 8px;
+            font-weight: bold;
+            color: #f5576c;
+        }
+
+        .lure-item.active .lure-price {
+            color: #ffff00;
+        }
+
+        .button-buy {
+            width: 100%;
+            padding: 8px;
+            background: #f5576c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .button-buy:hover:not(:disabled) {
+            background: #d63447;
+            transform: scale(1.05);
+        }
+
+        .button-buy:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+
+        .catch-popup {
+            position: fixed;
+            color: gold;
+            font-weight: bold;
+            font-size: 1.2em;
+            pointer-events: none;
+            animation: popupFloat 1.5s ease-out forwards;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        @keyframes popupFloat {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4caf50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            animation: slideIn 0.3s ease-out;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            #pond {
+                height: 300px;
+            }
+
+            .sidebar {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="main-game">
+            <div class="header">
+                <h1>🎣 Fishing Tycoon 🎣</h1>
+                <p>Cast your line and build your fishing empire!</p>
+            </div>
+
+            <div class="stats-bar">
+                <div class="stat-box">
+                    <span class="stat-label">💰 Money:</span>
+                    <span class="stat-value">$<span id="money">0</span></span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">🐟 Caught:</span>
+                    <span class="stat-value"><span id="caught">0</span></span>
+                </div>
+            </div>
+
+            <div id="pond"></div>
+
+            <div class="combo-display" id="comboDisplay"></div>
+
+            <div class="controls">
+                <button id="castBtn">🎣 CAST LINE</button>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <h2>🎁 LURE SHOP</h2>
+            <div id="lureShop"></div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        const gameState = {
+            money: 0,
+            caught: 0,
+            currentLure: 0,
+            combo: 0,
+            lastCatchTime: 0,
+            comboTimeout: null
+        };
+
+        // Lure Data
+        const lures = [
+            { name: 'Basic Worm', cost: 0, earnings: 1, catchRate: 0.3, emoji: '🪱' },
+            { name: 'Silver Spinner', cost: 50, earnings: 1.5, catchRate: 0.5, emoji: '🎯' },
+            { name: 'Golden Lure', cost: 150, earnings: 2.5, catchRate: 0.7, emoji: '✨' },
+            { name: 'Diamond Bait', cost: 500, earnings: 5, catchRate: 0.9, emoji: '💎' },
+            { name: 'Platinum Pearl', cost: 1500, earnings: 10, catchRate: 0.95, emoji: '👑' }
+        ];
+
+        // DOM Elements
+        const pond = document.getElementById('pond');
+        const moneyDisplay = document.getElementById('money');
+        const caughtDisplay = document.getElementById('caught');
+        const castBtn = document.getElementById('castBtn');
+        const comboDisplay = document.getElementById('comboDisplay');
+        const lureShop = document.getElementById('lureShop');
+
+        // Load Game State
+        function loadGame() {
+            const saved = localStorage.getItem('fishingGame');
+            if (saved) {
+                const data = JSON.parse(saved);
+                gameState.money = data.money || 0;
+                gameState.caught = data.caught || 0;
+                gameState.currentLure = data.currentLure || 0;
+            }
+            updateDisplay();
+            renderShop();
+        }
+
+        // Save Game State
+        function saveGame() {
+            localStorage.setItem('fishingGame', JSON.stringify({
+                money: gameState.money,
+                caught: gameState.caught,
+                currentLure: gameState.currentLure
+            }));
+        }
+
+        // Update Display
+        function updateDisplay() {
+            moneyDisplay.textContent = gameState.money.toFixed(0);
+            caughtDisplay.textContent = gameState.caught;
+        }
+
+        // Render Shop
+        function renderShop() {
+            lureShop.innerHTML = '';
+            lures.forEach((lure, index) => {
+                const div = document.createElement('div');
+                div.className = 'lure-item';
+                if (index === gameState.currentLure) div.classList.add('active');
+                if (index < gameState.currentLure) div.classList.add('purchased');
+
+                div.innerHTML = `
+                    <div class="lure-name">${lure.emoji} ${lure.name}</div>
+                    <div class="lure-stats">
+                        💰 ${lure.earnings}x | 🎯 ${(lure.catchRate * 100).toFixed(0)}%
+                    </div>
+                    ${index === 0 ? `<div style="color: green; font-weight: bold; margin-top: 8px;">FREE</div>` : `
+                        ${index <= gameState.currentLure ? 
+                            `<div style="color: green; margin-top: 8px; font-weight: bold;">✓ OWNED</div>` : 
+                            `<button class="button-buy" ${gameState.money < lure.cost ? 'disabled' : ''}>
+                                BUY - $${lure.cost}
+                            </button>`
+                        }
+                    `}
+                `;
+
+                if (index > gameState.currentLure) {
+                    div.querySelector('.button-buy').addEventListener('click', () => buyLure(index));
+                }
+
+                lureShop.appendChild(div);
+            });
+        }
+
+        // Buy Lure
+        function buyLure(index) {
+            const lure = lures[index];
+            if (gameState.money >= lure.cost) {
+                gameState.money -= lure.cost;
+                gameState.currentLure = index;
+                saveGame();
+                updateDisplay();
+                renderShop();
+                showNotification(`🎉 Upgraded to ${lure.name}!`);
+            }
+        }
+
+        // Cast Line
+        function castLine() {
+            const fishCount = Math.random() < 0.7 ? 1 : Math.random() < 0.8 ? 2 : 3;
+            
+            for (let i = 0; i < fishCount; i++) {
+                setTimeout(() => {
+                    createFish();
+                }, i * 300);
+            }
+        }
+
+        // Create Fish
+        function createFish() {
+            const fish = document.createElement('div');
+            fish.className = 'fish';
+            fish.textContent = '🐟';
+            
+            const topPos = Math.random() * (pond.clientHeight - 30);
+            fish.style.top = topPos + 'px';
+            fish.style.left = '-50px';
+            
+            const duration = 4 + Math.random() * 3;
+            fish.style.animationDuration = duration + 's';
+            
+            fish.addEventListener('click', (e) => {
+                e.stopPropagation();
+                catchFish(fish);
+            });
+            
+            pond.appendChild(fish);
+            
+            setTimeout(() => fish.remove(), duration * 1000);
+        }
+
+        // Catch Fish
+        function catchFish(fishElement) {
+            const lure = lures[gameState.currentLure];
+            
+            if (Math.random() < lure.catchRate) {
+                const earnings = lure.earnings * (1 + gameState.combo * 0.1);
+                gameState.money += earnings;
+                gameState.caught++;
+                
+                // Update combo
+                clearTimeout(gameState.comboTimeout);
+                gameState.combo++;
+                updateComboDisplay();
+                
+                gameState.comboTimeout = setTimeout(() => {
+                    gameState.combo = 0;
+                    comboDisplay.textContent = '';
+                }, 3000);
+                
+                // Popup effect
+                const rect = fishElement.getBoundingClientRect();
+                showCatchPopup(rect.x, rect.y, `+$${earnings.toFixed(0)}`);
+                
+                fishElement.style.opacity = '0';
+                setTimeout(() => fishElement.remove(), 100);
+                
+                saveGame();
+                updateDisplay();
+            }
+        }
+
+        // Update Combo Display
+        function updateComboDisplay() {
+            if (gameState.combo > 1) {
+                comboDisplay.textContent = `🔥 ${gameState.combo}x COMBO! 🔥`;
+                comboDisplay.classList.add('combo-active');
+            }
+        }
+
+        // Show Catch Popup
+        function showCatchPopup(x, y, text) {
+            const popup = document.createElement('div');
+            popup.className = 'catch-popup';
+            popup.textContent = text;
+            popup.style.left = x + 'px';
+            popup.style.top = y + 'px';
+            document.body.appendChild(popup);
+            
+            setTimeout(() => popup.remove(), 1500);
+        }
+
+        // Show Notification
+        function showNotification(text) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = text;
+            document.body.appendChild(notif);
+            
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        // Event Listeners
+        castBtn.addEventListener('click', castLine);
+
+        // Click pond to cast
+        pond.addEventListener('click', (e) => {
+            if (e.target === pond) {
+                castLine();
+            }
+        });
+
+        // Initialize
+        loadGame();
+    </script>
+</body>
+</html>
